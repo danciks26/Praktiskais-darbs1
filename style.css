@@ -15,3 +15,10 @@ h2 {
 footer {
     margin-top: 40px;
 }
+ul {
+    line-height: 1.8;
+}
+
+li {
+    font-size: 18px;
+}
