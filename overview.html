@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · Study Hub</title>
+  <meta name="theme-color" content="#3a4fd8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="overview">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="group" data-group="overview">
+      <div class="tabs" role="tablist" aria-label="Overview sections"></div>
+      <section class="panel active" data-tab="dashboard"><header><h2>Dashboard</h2><p id="greet"></p></header>
+      <div class="hero" id="hero"></div><div class="tiles" id="tiles"></div>
+      <div class="cols"><div><h3>Today</h3><ul class="list" id="dToday"></ul></div><div><h3>Next 7 days</h3><ul class="list" id="dUp"></ul></div></div>
+      <h3>Open tasks</h3><ul class="list" id="dTasks"></ul></section>
+      <section class="panel active" data-tab="timetable"><header><h2>Timetable</h2><p>Your weekly lecture schedule. The red line marks the current time.</p></header>
+      <div class="row"><button id="printBtn">Print timetable</button></div><div class="tt" id="ttGrid"></div></section>
+      <section class="panel active" data-tab="calendar"><header><h2>Calendar</h2><p>Lectures, exams and your own events.</p></header>
+      <div class="row between"><div class="row"><button id="calPrev">Previous</button><button id="calToday">Today</button><button id="calNext">Next</button><button id="icsBtn">Export .ics</button></div><h3 id="calTitle" style="margin:0"></h3></div>
+      <div class="cal" id="calGrid"></div><p id="legend" class="row"></p>
+      <h3 id="selTitle"></h3><ul class="list" id="selList"></ul>
+      <form id="evForm" class="row" style="margin-top:12px"><input id="evName" placeholder="Add an event to the selected day" required><input id="evTime" type="time" aria-label="Time"><button class="primary">Add event</button></form></section>
+      <section class="panel active" data-tab="exams"><header><h2>Exams</h2><p>Countdowns and a revision plan for each upcoming exam. Tick steps off as you go.</p></header><div class="cgrid" id="examList"></div></section>
+    </div>
+  </main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/data.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/timetable.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/exams.js"></script>
+</body>
+</html>
