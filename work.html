@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work · Study Hub</title>
+  <meta name="theme-color" content="#3a4fd8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="work">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="group" data-group="work">
+      <div class="tabs" role="tablist" aria-label="Work sections"></div>
+      <section class="panel active" data-tab="tasks">
+      <header><h2>Tasks</h2><p>Add coursework and deadlines. Overdue items turn red.</p></header>
+      <form id="taskForm" class="row">
+        <input id="taskText" placeholder="e.g. Finish statistics report" required>
+        <input id="taskDue" type="date" aria-label="Due date">
+        <select id="taskCrs" aria-label="Course"><option value="">No course</option></select>
+        <select id="taskCourse" aria-label="Priority"><option>Normal</option><option>High</option><option>Low</option></select>
+        <button class="primary">Add task</button>
+      </form>
+      <div class="filters" id="taskFilters">
+        <button data-f="all" class="on">All</button><button data-f="open">Open</button><button data-f="done">Done</button>
+      </div>
+      <ul id="taskList" class="list"></ul>
+    </section>
+      <section class="panel active" data-tab="focus"><header><h2>Focus timer</h2><p>Work in short blocks. Finished sessions are logged to the course you pick.</p></header>
+      <div class="timer"><div class="modes" id="modes"><button data-m="25" class="on">Focus 25</button><button data-m="5">Break 5</button><button data-m="15">Long break 15</button></div>
+        <div class="row center" style="margin-top:12px"><select id="focusCourse" aria-label="Course"></select></div>
+        <div class="clock" id="clock">25:00</div><div class="bar"><span id="bar"></span></div>
+        <div class="row center"><button class="primary" id="startBtn">Start</button><button id="resetBtn">Reset</button><button class="ghost" id="manual">Log 25 min manually</button></div>
+        <p class="muted">Sessions completed today: <strong id="sessions">0</strong></p></div>
+      <div class="cols" style="margin-top:20px"><div><h3>Last 7 days <span class="muted" id="weekTotal"></span></h3><div class="wk" id="weekChart"></div></div><div><h3>By course</h3><ul class="list" id="byCourse"></ul></div></div></section>
+      <section class="panel active" data-tab="habits"><header><h2>Habits</h2><p>Tap a day to mark it done. Streaks count consecutive days.</p></header>
+      <ul class="list" id="habitList"></ul><form id="habitForm" class="row" style="margin-top:12px"><input id="habitName" placeholder="New habit, e.g. Revise for 20 minutes" required><button class="primary">Add habit</button></form></section>
+    </div>
+  </main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/data.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/focus.js"></script>
+<script src="js/habits.js"></script>
+</body>
+</html>
