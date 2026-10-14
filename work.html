@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work · Study Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="side">
+    <h1>Study Hub</h1>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="courses.html">Courses</a>
+      <a href="work.html" class="active">Work</a>
+      <a href="study.html">Study</a>
+    </nav>
+    <button id="themeBtn">Dark mode</button>
+  </aside>
+  <main>
+    <h2>Tasks</h2>
+    <form class="row" onsubmit="return addTask()">
+      <input type="text" id="taskText" placeholder="New task">
+      <input type="date" id="taskDate">
+      <button class="primary">Add task</button>
+    </form>
+    <ul id="taskList"></ul>
+
+    <h2>Focus timer</h2>
+    <div class="card">
+      <div class="row center">
+        <button onclick="setMode(25)">Focus 25</button>
+        <button onclick="setMode(5)">Break 5</button>
+        <button onclick="setMode(15)">Long break 15</button>
+      </div>
+      <div class="clock" id="clock">25:00</div>
+      <div class="row center">
+        <button class="primary" id="startBtn" onclick="startPause()">Start</button>
+        <button onclick="resetTimer()">Reset</button>
+      </div>
+      <p class="grey center">Focus sessions finished today: <b id="sessions">0</b></p>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/work.js"></script>
+</body>
+</html>

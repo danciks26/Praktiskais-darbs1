@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study · Study Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="side">
+    <h1>Study Hub</h1>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="courses.html">Courses</a>
+      <a href="work.html">Work</a>
+      <a href="study.html" class="active">Study</a>
+    </nav>
+    <button id="themeBtn">Dark mode</button>
+  </aside>
+  <main>
+    <h2>Notes</h2>
+    <div class="notes">
+      <div>
+        <button class="primary" onclick="newNote()">New note</button>
+        <ul id="noteList" style="margin-top: 12px"></ul>
+      </div>
+      <div class="card paper">
+        <input type="text" id="noteTitle" placeholder="Title" oninput="saveNote()">
+        <textarea id="noteText" placeholder="Write your note here..." oninput="saveNote()"></textarea>
+        <button onclick="deleteNote()">Delete note</button>
+      </div>
+    </div>
+
+    <h2>Flashcards</h2>
+    <form class="row" onsubmit="return addCard()">
+      <input type="text" id="cardQ" placeholder="Question">
+      <input type="text" id="cardA" placeholder="Answer">
+      <button class="primary">Add card</button>
+    </form>
+    <div class="flashcard" id="card" onclick="flipCard()"></div>
+    <div class="row center">
+      <button onclick="nextCard(-1)">Previous</button>
+      <span class="grey" id="cardCount"></span>
+      <button onclick="nextCard(1)">Next</button>
+      <button onclick="deleteCard()">Delete card</button>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/study.js"></script>
+</body>
+</html>
