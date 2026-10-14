@@ -1,0 +1,4 @@
+const V='study-hub-v4',F=["./", "index.html", "overview.html", "courses.html", "work.html", "study.html", "app.html", "css/style.css", "manifest.json", "icon.svg", "js/common.js", "js/data.js", "js/dashboard.js", "js/timetable.js", "js/calendar.js", "js/exams.js", "js/courses.js", "js/attendance.js", "js/grades.js", "js/gpa.js", "js/tasks.js", "js/focus.js", "js/habits.js", "js/notes.js", "js/cards.js", "js/settings.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
