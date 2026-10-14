@@ -1,0 +1,1 @@
+{ "name": "study-hub", "version": "3.0.0", "scripts": { "test": "node tests/data.test.js" } }
