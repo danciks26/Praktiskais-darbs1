@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses · Study Hub</title>
+  <meta name="theme-color" content="#3a4fd8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="courses">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="group" data-group="courses">
+      <div class="tabs" role="tablist" aria-label="Courses sections"></div>
+      <section class="panel active" data-tab="courses"><header><h2>Courses</h2><p>Your timetable, attendance and current grade for each course.</p></header><div class="cgrid" id="courseGrid"></div></section>
+      <section class="panel active" data-tab="attendance"><header><h2>Attendance</h2><p>Every lecture counts as attended. Mark the ones you missed.</p></header><div class="cgrid" id="attGrid"></div></section>
+      <section class="panel active" data-tab="grades"><header><h2>Grades</h2><p>Log graded work and see what you need on the rest to hit your target.</p></header>
+      <form id="gForm" class="row"><select id="gCourse" aria-label="Course"></select><input id="gName" placeholder="Assignment name" required><input id="gScore" type="number" min="0" max="100" placeholder="Score %" required style="width:100px"><input id="gW" type="number" min="1" max="100" placeholder="Weight %" required style="width:110px"><button class="primary">Add grade</button></form>
+      <div class="row"><label for="target">Target grade %</label><input id="target" type="number" min="1" max="100" value="80" style="width:90px"></div>
+      <div class="cgrid" id="gradeGrid"></div></section>
+      <section class="panel active" data-tab="gpa">
+      <header><h2>GPA calculator</h2><p>Enter each course, its credits and your grade.</p></header>
+      <div id="gpaRows"></div>
+      <div class="row"><button id="addCourse">Add course</button><button class="ghost" id="clearGpa">Clear all</button></div>
+      <div class="result"><div><span class="muted">Semester GPA</span><strong id="gpaVal">0.00</strong></div><div><span class="muted">Total credits</span><strong id="credVal">0</strong></div></div>
+    </section>
+    </div>
+  </main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/data.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/grades.js"></script>
+<script src="js/gpa.js"></script>
+</body>
+</html>
