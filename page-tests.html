@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Hub page tests</title>
+  <style>
+    body { max-width: 760px; margin: 32px auto; padding: 0 16px; font-family: system-ui, sans-serif; line-height: 1.5; }
+    #summary { padding: 12px 16px; border-radius: 8px; font-weight: 700; background: #eee; }
+    #summary.good { background: #d8f5e4; color: #14633a; }
+    #summary.bad { background: #fde0e3; color: #8a1426; }
+    ul.report { list-style: none; padding: 0; }
+    ul.report li { padding: 6px 0; border-bottom: 1px solid #ddd; }
+    li.pass::before { content: "✓ "; color: #14633a; font-weight: 700; }
+    li.fail::before { content: "✗ "; color: #8a1426; font-weight: 700; }
+    li.fail { color: #8a1426; }
+    li small { display: block; margin-left: 20px; }
+    h2 { margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <h1>Study Hub page tests</h1>
+  <p>These tests run the real page code (overview, courses, work, study and common) against a hidden copy of the page elements. They click buttons, fill in forms and check what appears on the page and in the database. A separate test database is used, so your real data is never touched.</p>
+  <p id="summary">Running tests...</p>
+  <div id="results"></div>
+
+  <!-- A hidden copy of the elements that the page scripts look for -->
+  <div id="fixture" style="display: none">
+    <button id="themeBtn">Dark mode</button>
+    <button id="resetBtn">Reset sample data</button>
+
+    <span id="classCount"></span><span id="taskCount"></span><span id="examDays"></span>
+    <ul id="todayList"></ul><ul id="examList"></ul><div id="week"></div>
+    <select id="examCourse"></select><input id="examTitle"><input id="examDate">
+
+    <div id="courseList"></div><div id="gradeRows"></div><span id="gpa"></span>
+    <form id="courseForm">
+      <input id="courseCode"><input id="courseName"><input id="courseCredits">
+      <input id="courseTeacher"><input id="courseRoom"><input id="courseTime">
+      <div id="courseDays">
+        <input type="checkbox" value="Mon"><input type="checkbox" value="Tue"><input type="checkbox" value="Wed">
+        <input type="checkbox" value="Thu"><input type="checkbox" value="Fri">
+      </div>
+    </form>
+
+    <ul id="taskList"></ul><input id="taskText"><input id="taskDate">
+    <div id="clock"></div><button id="startBtn">Start</button><span id="sessions"></span>
+
+    <ul id="noteList"></ul><input id="noteTitle"><textarea id="noteText"></textarea>
+    <div id="card"></div><span id="cardCount"></span><input id="cardQ"><input id="cardA">
+  </div>
+
+  <script>
+    window.DATABASE_NAME = "studyhub-test-pages";
+    indexedDB.deleteDatabase(window.DATABASE_NAME);          // start from an empty database
+  </script>
+  <script src="../js/database.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/overview.js"></script>
+  <script src="../js/courses.js"></script>
+  <script src="../js/work.js"></script>
+  <script src="../js/study.js"></script>
+
+  <script>
+    // ===== A tiny test runner =====
+    let passed = 0;
+    let failed = 0;
+    let currentList = null;
+
+    function section(title) {
+      document.getElementById("results").insertAdjacentHTML("beforeend", `<h2>${title}</h2><ul class="report"></ul>`);
+      const lists = document.querySelectorAll("#results ul");
+      currentList = lists[lists.length - 1];
+    }
+    async function test(name, steps) {
+      let message = "";
+      try { await steps(); passed++; }
+      catch (error) { failed++; message = error.message; }
+      const item = document.createElement("li");
+      item.className = message ? "fail" : "pass";
+      item.textContent = name;
+      if (message) item.insertAdjacentHTML("beforeend", `<small>${message}</small>`);
+      currentList.appendChild(item);
+    }
+    function fail(message) { throw new Error(message); }
+    function assertEqual(actual, expected) {
+      if (actual !== expected) fail("expected " + JSON.stringify(expected) + " but got " + JSON.stringify(actual));
+    }
+    function assertTrue(value, message) { if (!value) fail(message || "expected this to be true"); }
+    function wait(milliseconds) { return new Promise(function (done) { setTimeout(done, milliseconds); }); }
+
+    // ===== Small helpers for the tests =====
+    function byId(id) { return document.getElementById(id); }
+    function fill(id, value) { byId(id).value = value; }
+    function count(selector, parent) { return (parent || document).querySelectorAll(selector).length; }
+    function dateText(daysFromToday) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromToday);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function courseByCode(code) { return getAll("courses").find(function (c) { return c.code === code; }); }
+    function taskByText(text) { return getAll("tasks").find(function (t) { return t.text === text; }); }
+
+    // ===================================================================
+    async function runAllTests() {
+      await openDatabase();                                  // the pages have drawn themselves by now
+      await wait(100);
+
+      // ----- Overview page (js/overview.js) -----
+      section("Overview page");
+
+      await test("the timetable has a card for each weekday", function () {
+        assertEqual(byId("week").children.length, 5);
+      });
+      await test("the class count matches the courses held today", function () {
+        const today = classesOn(getAll("courses"), dayNames[new Date().getDay()]).length;
+        assertEqual(byId("classCount").textContent, String(today));
+      });
+      await test("the open task count shows 3", function () {
+        assertEqual(byId("taskCount").textContent, "3");
+      });
+      await test("the Add exam list offers every course", function () {
+        assertEqual(count("option", byId("examCourse")), 5);
+      });
+      await test("adding an exam shows it with the days left", function () {
+        fill("examTitle", "Pop quiz");
+        fill("examDate", dateText(10));
+        const result = addExam();
+        assertEqual(result, false);                          // false stops the form from reloading the page
+        assertTrue(byId("examList").textContent.includes("Pop quiz"), "exam not shown");
+        assertTrue(byId("examList").textContent.includes("10 days"), "days left not shown");
+        assertEqual(getAll("exams").length, 5);
+        assertEqual(byId("examTitle").value, "");
+      });
+      await test("an exam without a title is not added", function () {
+        fill("examTitle", "");
+        fill("examDate", dateText(5));
+        addExam();
+        assertEqual(getAll("exams").length, 5);
+      });
+      await test("deleting an exam removes it", function () {
+        const exam = getAll("exams").find(function (e) { return e.title === "Pop quiz"; });
+        deleteExam(exam.id);
+        assertEqual(getAll("exams").length, 4);
+        assertTrue(!byId("examList").textContent.includes("Pop quiz"), "exam still shown");
+      });
+
+      // ----- Courses page (js/courses.js) -----
+      section("Courses page");
+
+      await test("shows a card for each of the 5 courses", function () {
+        assertEqual(count(".card", byId("courseList")), 5);
+      });
+      await test("shows the GPA of the graded courses", function () {
+        assertEqual(byId("gpa").textContent, "3.65");
+      });
+      await test("each course has a grade picker showing its grade", function () {
+        assertEqual(count("select", byId("gradeRows")), 5);
+        assertEqual(byId("gradeRows").querySelector("select").value, "A-");   // the first course, CS201
+      });
+      await test("picking a grade updates the GPA and saves it", function () {
+        const course = courseByCode("EN150");
+        setGrade(course.id, "A");
+        assertEqual(byId("gpa").textContent, "3.71");
+        assertEqual(findRow("courses", course.id).grade, "A");
+      });
+      await test("removing a grade puts the GPA back", function () {
+        setGrade(courseByCode("EN150").id, "");
+        assertEqual(byId("gpa").textContent, "3.65");
+      });
+      await test("adding a course shows it and saves its days", function () {
+        fill("courseCode", "CS301");
+        fill("courseName", "Databases");
+        fill("courseCredits", "6");
+        fill("courseTime", "13:00-14:30");
+        document.querySelector("#courseDays input[value=Fri]").checked = true;
+        assertEqual(addCourse(), false);
+        assertEqual(getAll("courses").length, 6);
+        assertTrue(byId("courseList").textContent.includes("CS301"), "course not shown");
+        assertEqual(courseByCode("CS301").days.join(), "Fri");
+        assertEqual(count("select", byId("gradeRows")), 6);
+      });
+      await test("the form is empty again after adding", function () {
+        assertEqual(byId("courseCode").value, "");
+        assertEqual(document.querySelector("#courseDays input[value=Fri]").checked, false);
+      });
+      await test("a course without a name is not added", function () {
+        fill("courseCode", "XX999");
+        fill("courseName", "");
+        addCourse();
+        assertEqual(getAll("courses").length, 6);
+        fill("courseCode", "");
+      });
+      await test("deleting a course removes it", function () {
+        deleteCourse(courseByCode("CS301").id);
+        assertEqual(getAll("courses").length, 5);
+        assertTrue(!byId("courseList").textContent.includes("CS301"), "course still shown");
+      });
+
+      // ----- Work page (js/work.js) -----
+      section("Work page: tasks");
+
+      await test("shows the 4 sample tasks", function () {
+        assertEqual(count("li", byId("taskList")), 4);
+      });
+      await test("adding a task shows it and clears the form", function () {
+        fill("taskText", "Write report");
+        fill("taskDate", dateText(3));
+        assertEqual(addTask(), false);
+        assertEqual(count("li", byId("taskList")), 5);
+        assertTrue(byId("taskList").textContent.includes("Write report"), "task not shown");
+        assertEqual(byId("taskText").value, "");
+      });
+      await test("a task with no text is not added", function () {
+        fill("taskText", "   ");
+        addTask();
+        assertEqual(count("li", byId("taskList")), 5);
+      });
+      await test("ticking a task marks it done and saves it", function () {
+        const task = taskByText("Write report");
+        toggleTask(task.id);
+        assertEqual(findRow("tasks", task.id).done, true);
+        assertTrue(Array.from(byId("taskList").querySelectorAll("li.done")).some(function (li) { return li.textContent.includes("Write report"); }), "not shown as done");
+      });
+      await test("ticking it again un-does it", function () {
+        const task = taskByText("Write report");
+        toggleTask(task.id);
+        assertEqual(findRow("tasks", task.id).done, false);
+      });
+      await test("typed HTML is shown as text, not run", function () {
+        fill("taskText", "<b>bold</b>");
+        addTask();
+        assertTrue(byId("taskList").innerHTML.includes("&lt;b&gt;bold&lt;/b&gt;"), "the HTML was not escaped");
+        assertEqual(count("b", byId("taskList")), 0);
+        deleteTask(taskByText("<b>bold</b>").id);
+      });
+      await test("deleting a task removes it", function () {
+        deleteTask(taskByText("Write report").id);
+        assertEqual(count("li", byId("taskList")), 4);
+        assertEqual(getAll("tasks").length, 4);
+      });
+
+      section("Work page: focus timer");
+
+      await test("the timer starts at 25:00", function () {
+        assertEqual(byId("clock").textContent, "25:00");
+      });
+      await test("the break buttons change the time", function () {
+        setMode(5);
+        assertEqual(byId("clock").textContent, "05:00");
+        setMode(15);
+        assertEqual(byId("clock").textContent, "15:00");
+        setMode(25);
+      });
+      await test("Start counts down and changes the button to Pause", async function () {
+        startPause();
+        assertEqual(byId("startBtn").textContent, "Pause");
+        await wait(1150);
+        assertEqual(byId("clock").textContent, "24:59");
+      });
+      await test("Pause stops the timer", async function () {
+        startPause();
+        assertEqual(byId("startBtn").textContent, "Start");
+        const stoppedAt = byId("clock").textContent;
+        await wait(1150);
+        assertEqual(byId("clock").textContent, stoppedAt);
+      });
+      await test("Reset goes back to 25:00", function () {
+        resetTimer();
+        assertEqual(byId("clock").textContent, "25:00");
+      });
+
+      // ----- Study page (js/study.js) -----
+      section("Study page: notes");
+
+      await test("lists the 3 sample notes", function () {
+        assertEqual(count("li", byId("noteList")), 3);
+      });
+      await test("opening a note shows its title and text", function () {
+        const note = getAll("notes")[0];
+        openNote(note.id);
+        assertEqual(byId("noteTitle").value, note.title);
+        assertEqual(byId("noteText").value, note.text);
+      });
+      await test("a new note appears in the list, empty", function () {
+        newNote();
+        assertEqual(count("li", byId("noteList")), 4);
+        assertEqual(byId("noteTitle").value, "");
+      });
+      await test("typing saves the note in the database", function () {
+        fill("noteTitle", "Lecture 1");
+        fill("noteText", "Hello");
+        saveNote();
+        assertTrue(byId("noteList").textContent.includes("Lecture 1"), "title not in the list");
+        const saved = getAll("notes").find(function (n) { return n.title === "Lecture 1"; });
+        assertEqual(saved.text, "Hello");
+      });
+      await test("deleting a note removes it", function () {
+        deleteNote();
+        assertEqual(getAll("notes").length, 3);
+        assertTrue(!byId("noteList").textContent.includes("Lecture 1"), "note still listed");
+      });
+
+      section("Study page: flashcards");
+
+      await test("shows the first question", function () {
+        assertEqual(byId("card").textContent, getAll("cards")[0].q);
+        assertEqual(byId("cardCount").textContent, "1 / 5");
+      });
+      await test("flipping shows the answer, flipping again shows the question", function () {
+        flipCard();
+        assertEqual(byId("card").textContent, getAll("cards")[0].a);
+        assertTrue(byId("card").className.includes("back"), "back style missing");
+        flipCard();
+        assertEqual(byId("card").textContent, getAll("cards")[0].q);
+      });
+      await test("Next moves on and Previous wraps around", function () {
+        nextCard(1);
+        assertEqual(byId("cardCount").textContent, "2 / 5");
+        nextCard(-1);
+        nextCard(-1);
+        assertEqual(byId("cardCount").textContent, "5 / 5");
+        nextCard(1);
+      });
+      await test("moving to another card shows its question side", function () {
+        flipCard();
+        nextCard(1);
+        assertEqual(byId("card").textContent, getAll("cards")[1].q);
+      });
+      await test("adding a card selects it", function () {
+        fill("cardQ", "Question?");
+        fill("cardA", "Answer!");
+        assertEqual(addCard(), false);
+        assertEqual(getAll("cards").length, 6);
+        assertEqual(byId("card").textContent, "Question?");
+        assertEqual(byId("cardCount").textContent, "6 / 6");
+      });
+      await test("a card without an answer is not added", function () {
+        fill("cardQ", "Only a question");
+        fill("cardA", "");
+        addCard();
+        assertEqual(getAll("cards").length, 6);
+      });
+      await test("deleting a card removes it", function () {
+        deleteCard();
+        assertEqual(getAll("cards").length, 5);
+      });
+
+      // ----- Shared code (js/common.js) -----
+      section("Shared code");
+
+      await test("safe() turns HTML into plain text", function () {
+        assertEqual(safe("<b>x<\/b>"), "&lt;b&gt;x&lt;/b&gt;");          // <\/b> is the same as </b>
+        assertEqual(safe("Tom & Jerry"), "Tom &amp; Jerry");
+      });
+      await test("the dark mode button switches dark mode and remembers it", function () {
+        const before = document.body.classList.contains("dark");
+        byId("themeBtn").click();
+        assertEqual(document.body.classList.contains("dark"), !before);
+        assertEqual(getSetting("dark", null), !before);
+        byId("themeBtn").click();
+        assertEqual(document.body.classList.contains("dark"), before);
+      });
+      await test("the reset button asks for a second click", function () {
+        byId("resetBtn").click();                            // only one click, so nothing is reset
+        assertEqual(byId("resetBtn").textContent, "Click again to confirm");
+        assertEqual(getAll("courses").length, 5);
+      });
+
+      // ----- Show the result, then clean up -----
+      await wait(100);
+      const summary = document.getElementById("summary");
+      summary.textContent = failed === 0 ? `All ${passed} tests passed` : `${failed} failed, ${passed} passed`;
+      summary.className = failed === 0 ? "good" : "bad";
+      window.testSummary = { passed: passed, failed: failed };
+      document.title = (failed === 0 ? "PASS" : "FAIL") + " - Study Hub page tests";
+      database.close();
+      indexedDB.deleteDatabase(window.DATABASE_NAME);
+    }
+
+    runAllTests();
+  </script>
+</body>
+</html>
